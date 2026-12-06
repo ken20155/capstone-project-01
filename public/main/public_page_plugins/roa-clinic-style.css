@@ -1,0 +1,776 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --ink: #172b42;
+    --muted: #718096;
+    --blue: #4c91d9;
+    --blue-dark: #2878c7;
+    --line: #edf1f5;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    background: #fff;
+}
+
+.site-header {
+    height: 76px;
+    max-width: 1180px;
+    margin: auto;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-decoration: none;
+    color: #25384d;
+    font-size: 14px;
+    letter-spacing: .1px;
+}
+.login-symbol {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px;
+    height: 75px;
+}
+
+.login-symbol img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+    display: block;
+}
+.brand strong {
+    font-weight: 700;
+}
+
+.brand-mark {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+}
+
+.brand-mark svg {
+    width: 100%;
+    height: 100%;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+    margin-left: auto;
+    margin-right: 34px;
+}
+
+.nav-links a,
+.login-link {
+    font-size: 13px;
+    text-decoration: none;
+    color: #66778a;
+}
+
+.nav-links a:hover,
+.login-link:hover {
+    color: var(--blue-dark);
+}
+
+.login-link {
+    border: 1px solid #e5ebf1;
+    border-radius: 20px;
+    padding: 9px 17px;
+}
+
+.login-link span {
+    color: var(--blue-dark);
+    margin-left: 5px;
+}
+
+/* Hero section */
+.hero {
+    max-width: 1180px;
+    margin: 0 auto;
+    min-height: 410px;
+    padding: 52px 6.5% 54px;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    background: linear-gradient(112deg, #e9f7fa 0%, #f2f8fb 48%, #fff9e9 100%);
+    border-radius: 0 0 22px 22px;
+    overflow: hidden;
+}
+
+.hero-copy {
+    max-width: 530px;
+    position: relative;
+    z-index: 1;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #4c7f9c;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+
+.eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #58b6bd;
+}
+
+h1,
+h2,
+h3,
+p {
+    margin-top: 0;
+}
+
+h1 {
+    font: 800 clamp(36px, 4.4vw, 54px)/1.13 'Manrope', sans-serif;
+    letter-spacing: -1.8px;
+    margin: 18px 0 16px;
+    color: #1c3045;
+}
+
+h1 span {
+    color: #3c86c9;
+}
+
+.hero-copy p {
+    font-size: 15px;
+    line-height: 1.8;
+    color: #65778a;
+    max-width: 430px;
+    margin-bottom: 25px;
+}
+
+.primary-button,
+.cta-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    border: 0;
+    text-decoration: none;
+    background: #4b91d8;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    box-shadow: 0 7px 18px #4b91d833;
+    transition: .2s;
+}
+
+.primary-button:hover,
+.cta-button:hover {
+    background: #2878c7;
+    transform: translateY(-2px);
+}
+
+.hero-art {
+    height: 290px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.art-glow {
+    position: absolute;
+    width: 300px;
+    height: 250px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #d9f1f2 0%, #eaf6f7 55%, transparent 72%);
+}
+
+.logo-card {
+    width: 236px;
+    height: 236px;
+    border-radius: 28px;
+    background: #ffffffd9;
+    box-shadow: 0 18px 55px #4a9ca51c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    position: relative;
+    transform: rotate(2deg);
+}
+
+/* Updated clinic logo: removes the extra CSS circle around the image. */
+.medical-logo {
+    width: 124px;
+    height: 124px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.medical-logo img {
+    display: block;
+    width: 124px;
+    height: 124px;
+    object-fit: contain;
+}
+
+.logo-ring {
+    position: absolute;
+    inset: 8px;
+    border: 2px solid #a5dce0;
+    border-radius: 50%;
+}
+
+.cross-v,
+.cross-h {
+    position: absolute;
+    background: #287bc7;
+    border-radius: 7px;
+    z-index: 1;
+}
+
+.cross-v {
+    width: 23px;
+    height: 76px;
+}
+
+.cross-h {
+    width: 76px;
+    height: 23px;
+}
+
+.heart {
+    position: absolute;
+    z-index: 2;
+    color: #ef8da9;
+    font-size: 35px;
+    right: 2px;
+    bottom: 0;
+    text-shadow: 0 2px 2px white;
+}
+
+.logo-title {
+    font: 800 19px 'Manrope';
+    color: #318f9b;
+    letter-spacing: 3px;
+    margin-top: 7px;
+}
+
+.logo-subtitle {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #317c94;
+}
+
+.floating-plus {
+    position: absolute;
+    color: #79c7cb;
+    font-weight: 800;
+    font-size: 28px;
+}
+
+.plus-one {
+    top: 30px;
+    right: 14%;
+}
+
+.plus-two {
+    bottom: 34px;
+    left: 13%;
+    font-size: 20px;
+}
+
+.floating-heart {
+    position: absolute;
+    right: 12%;
+    bottom: 48px;
+    color: #ef9bb2;
+    font-size: 22px;
+}
+
+/* Features */
+.features {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 65px 28px 58px;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 36px;
+}
+
+.section-heading .eyebrow {
+    justify-content: center;
+}
+
+.section-heading h2 {
+    font: 800 27px 'Manrope';
+    letter-spacing: -.7px;
+    margin: 10px 0 8px;
+}
+
+.section-heading p {
+    font-size: 13px;
+    color: #8793a1;
+    margin: 0;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 30px;
+}
+
+.feature-card {
+    padding: 5px 12px 8px;
+    text-align: left;
+}
+
+.feature-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.feature-icon.blue {
+    background: #edf5ff;
+    color: #5596d8;
+}
+
+.feature-icon.green {
+    background: #eaf8f2;
+    color: #56b58c;
+}
+
+.feature-icon.amber {
+    background: #fff6e5;
+    color: #e3ad4b;
+}
+
+.feature-icon.pink {
+    background: #fff0f4;
+    color: #e58da8;
+}
+
+.feature-card h3 {
+    font-size: 14px;
+    margin-bottom: 7px;
+    color: #263c52;
+}
+
+.feature-card p {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #8793a1;
+    margin: 0;
+    max-width: 220px;
+}
+
+/* Call to action and footer */
+.cta {
+    max-width: 1124px;
+    margin: 0 auto 55px;
+    padding: 32px 20px 35px;
+    text-align: center;
+    border-radius: 14px;
+    color: white;
+    background: linear-gradient(110deg, #5599dd, #4c8fd6);
+    box-shadow: 0 14px 30px #4b91d822;
+}
+
+.cta-icon {
+    font-size: 22px;
+    color: #d9edff;
+    margin-bottom: 5px;
+}
+
+.cta h2 {
+    font: 800 24px 'Manrope';
+    margin-bottom: 7px;
+}
+
+.cta p {
+    font-size: 12px;
+    color: #eaf4ff;
+    margin-bottom: 17px;
+}
+
+.cta-button {
+    background: white;
+    color: #3d83c5;
+    padding: 10px 18px;
+    box-shadow: none;
+}
+
+.cta-button:hover {
+    background: #eff7ff;
+    color: #246eae;
+}
+
+footer {
+    max-width: 1180px;
+    margin: auto;
+    padding: 0 28px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+footer p {
+    font-size: 11px;
+    color: #9aa5b1;
+    margin: 0;
+}
+
+.footer-brand {
+    font-size: 12px;
+}
+
+.brand-mark.small {
+    width: 27px;
+    height: 27px;
+}
+
+/* Login modal */
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: #15263c66;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+}
+
+.modal-backdrop.open {
+    display: flex;
+}
+
+.login-modal {
+    width: min(100%, 390px);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #fff;
+    border-radius: 18px;
+    padding: 32px;
+    position: relative;
+    box-shadow: 0 25px 80px #142b4533;
+}
+
+.close-modal {
+    position: absolute;
+    right: 16px;
+    top: 12px;
+    border: 0;
+    background: none;
+    font-size: 25px;
+    color: #8391a0;
+    cursor: pointer;
+}
+
+/* Updated login logo sizing */
+.login-symbol {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: #4189ce;
+    font-size: 22px;
+    margin: 0 auto 12px;
+}
+
+.login-symbol img {
+    display: block;
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+}
+
+.login-modal h2 {
+    text-align: center;
+    font: 800 22px 'Manrope';
+    margin-bottom: 5px;
+}
+
+.login-intro {
+    text-align: center;
+    color: #8290a0;
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.login-modal form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.login-modal label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #516477;
+    margin-top: 4px;
+}
+
+.login-modal input,
+.login-modal select {
+    width: 100%;
+    border: 1px solid #e2e9ef;
+    border-radius: 7px;
+    padding: 11px 12px;
+    font: 13px 'DM Sans';
+    outline: none;
+    background: #fff;
+}
+
+.login-modal input:focus,
+.login-modal select:focus {
+    border-color: #6ba5dc;
+    box-shadow: 0 0 0 3px #6ba5dc22;
+}
+
+.submit-button {
+    justify-content: center;
+    margin-top: 12px;
+    cursor: pointer;
+}
+
+.form-note {
+    text-align: center;
+    color: #a0aab5;
+    font-size: 10px;
+    line-height: 1.5;
+    margin: 17px 0 0;
+}
+
+.switch-form {
+    text-align: center;
+    font-size: 12px;
+    color: #8290a0;
+    margin: 16px 0 0;
+}
+
+.switch-form button {
+    border: 0;
+    background: none;
+    color: #347fbe;
+    font: 700 12px 'DM Sans';
+    cursor: pointer;
+    padding: 0 0 0 3px;
+}
+
+.switch-form button:hover {
+    text-decoration: underline;
+}
+
+/* Registration form */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px 12px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.form-field.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-field input {
+    width: 100%;
+}
+
+.required {
+    color: #d45b68;
+}
+
+.optional {
+    font-weight: 400;
+    color: #98a3ae;
+    font-size: 10px;
+}
+
+.field-hint {
+    font-size: 10px;
+    color: #98a3ae;
+    margin-top: -2px;
+}
+
+/* OTP */
+.otp-phone {
+    background: #f2f8fc;
+    border: 1px solid #e2edf5;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    color: #2e6f9f;
+    font-weight: 700;
+    letter-spacing: .5px;
+    font-size: 15px;
+    margin: 0 0 17px;
+}
+
+#otpCode {
+    text-align: center;
+    letter-spacing: 10px;
+    font-size: 21px;
+    font-weight: 700;
+    padding: 13px;
+}
+
+/* Responsive layout */
+@media (max-width: 760px) {
+    .site-header {
+        height: 65px;
+        padding: 0 18px;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .hero {
+        padding: 42px 25px 25px;
+        grid-template-columns: 1fr;
+        text-align: center;
+        border-radius: 0 0 18px 18px;
+    }
+
+    .hero-copy {
+        margin: auto;
+    }
+
+    .hero-copy p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .hero-art {
+        height: 245px;
+        margin-top: 12px;
+    }
+
+    .logo-card {
+        width: 205px;
+        height: 205px;
+    }
+
+    .medical-logo {
+        width: 108px;
+        height: 108px;
+    }
+
+    .medical-logo img {
+        width: 108px;
+        height: 108px;
+    }
+
+    .cross-v {
+        height: 64px;
+    }
+
+    .cross-h {
+        width: 64px;
+    }
+
+    .features {
+        padding: 48px 20px;
+    }
+
+    .section-heading h2 {
+        font-size: 23px;
+    }
+
+    .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px 12px;
+    }
+
+    .feature-card {
+        padding: 0 5px;
+    }
+
+    .cta {
+        margin: 0 18px 38px;
+        padding: 28px 15px;
+    }
+
+    footer {
+        padding: 0 18px 20px;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    footer p {
+        width: 100%;
+    }
+}
+
+@media (max-width: 440px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-field.full-width {
+        grid-column: auto;
+    }
+
+    .login-modal {
+        padding: 27px 22px;
+    }
+}
+
+@media (max-width: 390px) {
+    .brand {
+        font-size: 12px;
+    }
+
+    .login-link {
+        padding: 8px 12px;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .feature-card p {
+        font-size: 11px;
+    }
+}
