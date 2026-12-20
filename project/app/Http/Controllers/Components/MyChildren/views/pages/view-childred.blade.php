@@ -24,7 +24,7 @@ $avatarClass = $child->sex === 'Female' ? 'pink' : 'blue';
     <div class="page-heading">
 
         <div>
-            <h4>Child Profile</h4>
+            <h4>Profile</h4>
         </div>
 
         <a href="?page=all-my-childred" class="btn btn-light">

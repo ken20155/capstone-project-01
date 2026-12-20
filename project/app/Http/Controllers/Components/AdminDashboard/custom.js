@@ -54,7 +54,7 @@
             <div class="row g-3 mb-4">
                 ${summaryCard('Appointments Today', s.appointments_today, 'ri-calendar-check-line', 'primary', 'Scheduled for today')}
                 ${summaryCard('Pending Appointments', s.pending_appointments, 'ri-time-line', 'warning', 'Awaiting action')}
-                ${summaryCard('Active Patients', s.total_patients, 'ri-user-heart-line', 'success', 'Registered child profiles')}
+                ${summaryCard('Active Patients', s.total_patients, 'ri-user-heart-line', 'success', 'Registered profiles')}
                 ${summaryCard('Active Doctors', s.total_doctors, 'ri-stethoscope-line', 'info', 'Active doctor accounts')}
                 ${summaryCard('Confirmed Appointments', s.confirmed_appointments, 'ri-checkbox-circle-line', 'success', 'All dates')}
                 ${summaryCard('Completed Appointments', s.completed_appointments, 'ri-check-double-line', 'primary', 'All dates')}

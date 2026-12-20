@@ -83,6 +83,67 @@ $(document).ready(function () {
         });
     });
 
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (char) {
+            return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' })[char];
+        });
+    }
+
+    function printReferral(r) {
+        var patientName = [r.first_name, r.middle_name, r.last_name].filter(Boolean).join(' ');
+        var doctorName = r.doctor_name || 'Doctor';
+        var printWindow = window.open('', '_blank', 'width=900,height=700');
+        if (!printWindow) {
+            main.msg('Please allow pop-ups to print the referral.', 'warning');
+            return;
+        }
+
+        var html = `<!DOCTYPE html><html><head><title>Referral #${escapeHtml(r.referral_id)}</title>
+            <style>
+                body{font-family:Arial,sans-serif;color:#222;margin:40px;line-height:1.5}
+                .header{text-align:center;border-bottom:2px solid #333;padding-bottom:15px;margin-bottom:25px}
+                h1{font-size:22px;margin:0 0 5px}.muted{color:#666;font-size:12px}
+                h2{font-size:17px;margin:25px 0 10px}.row{margin:9px 0}.label{font-weight:bold;display:inline-block;min-width:170px}
+                .content{white-space:pre-wrap;border:1px solid #ddd;padding:12px;min-height:45px}
+                .signature{margin-top:65px;width:280px;border-top:1px solid #333;padding-top:8px;text-align:center}
+                @media print{body{margin:20mm}}
+            </style></head><body>
+            <div class="header"><h1>MEDICAL REFERRAL</h1><div class="muted">CheckUp Connect</div></div>
+            <div class="row"><span class="label">Referral No.:</span> ${escapeHtml(r.referral_id)}</div>
+            <div class="row"><span class="label">Referral Date:</span> ${escapeHtml(r.referral_date)}</div>
+            <h2>Patient Information</h2>
+            <div class="row"><span class="label">Patient Name:</span> ${escapeHtml(patientName)}</div>
+            <div class="row"><span class="label">Patient ID:</span> #${escapeHtml(r.child_id)}</div>
+            <div class="row"><span class="label">Appointment No.:</span> ${escapeHtml(r.appointment_number)}</div>
+            <div class="row"><span class="label">Consultation ID:</span> #${escapeHtml(r.consultation_id)}</div>
+            <h2>Referral Details</h2>
+            <div class="row"><span class="label">Referred To:</span> ${escapeHtml(r.referred_to)}</div>
+            <div class="row"><span class="label">Reason for Referral:</span></div>
+            <div class="content">${escapeHtml(r.reason)}</div>
+            <div class="row" style="margin-top:15px"><span class="label">Additional Remarks:</span></div>
+            <div class="content">${escapeHtml(r.remarks || 'None')}</div>
+            <div class="signature"><strong>${escapeHtml(doctorName)}</strong><br><span class="muted">Doctor ID: #${escapeHtml(r.doctor_id)}</span><br>Referring Physician</div>
+            <script>window.onload=function(){window.print();};<\/script>
+            </body></html>`;
+
+        printWindow.document.open();
+        printWindow.document.write(html);
+        printWindow.document.close();
+    }
+
+    $(document).on('click', '.btn-print-referral', function () {
+        var id = Number($(this).data('referral-id'));
+        if (!id) return;
+        request('getReferral', { referral_id: id }, function (res) {
+            if (!res.success) {
+                main.msg(res.msg || 'Unable to load referral for printing.', 'error');
+                return;
+            }
+            printReferral(res.data.referral);
+        });
+    });
+
     $('#referral-search').on('keyup', function () {
         var term = $(this).val().toLowerCase();
         $('#referral-table tbody tr.referral-row').each(function () {

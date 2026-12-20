@@ -146,6 +146,34 @@
               <input id="lastName" name="last_name" type="text" placeholder="Last name" autocomplete="family-name" required />
             </div>
             <div class="form-field">
+              <label for="Birthdate">Birthdate <span class="required">*</span></label>
+              <input id="Birthdate" name="date_of_birth" type="date" placeholder="Birthdate" autocomplete="date_of_birth" required />
+            </div>
+            <div class="form-field">
+              <label for="Sex">Sex <span class="required">*</span></label>
+              <select name="sex" class="form-select" required>
+                  <option value="">Select</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="BloodType">Blood Type <span class="required">*</span></label>
+            
+              <select name="blood_type" class="form-select">
+                  <option value="">Select blood type</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                  <option value="Unknown">Unknown</option>
+              </select>
+            </div>
+            <div class="form-field">
               <label for="phoneNumber">Phone number <span class="required">*</span></label>
               <input id="phoneNumber" name="phone_number" type="tel" placeholder="09XXXXXXXXX" autocomplete="tel" inputmode="tel" pattern="09[0-9]{9}" title="Enter an 11-digit Philippine mobile number starting with 09." required />
             </div>
@@ -153,7 +181,7 @@
               <label for="registerEmail">Email <span class="optional">(optional)</span></label>
               <input id="registerEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
             </div>
-            <div class="form-field">
+            <div class="form-field full-width">
               <label for="username">Username <span class="required">*</span></label>
               <input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" minlength="3" required />
             </div>

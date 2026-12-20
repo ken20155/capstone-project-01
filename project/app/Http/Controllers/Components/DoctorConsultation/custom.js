@@ -1069,4 +1069,306 @@ $(document).ready(function () {
         });
     });
 
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | LIVEKIT VIDEO CONSULTATION
+    |--------------------------------------------------------------------------
+    */
+
+    var liveKitRoom = null;
+    var isCameraEnabled = true;
+    var isMicrophoneEnabled = true;
+
+    function setVideoCallStatus(message) {
+        $('#video-call-status').text(message);
+    }
+
+    function clearVideoContainer(selector) {
+        $(selector).empty();
+    }
+
+    function attachVideoTrack(track, participant, isLocal) {
+        var element = track.attach();
+
+        element.autoplay = true;
+        element.playsInline = true;
+
+        if (track.kind === 'video') {
+            element.style.width = '100%';
+            element.style.height = '100%';
+            element.style.objectFit = 'cover';
+        }
+
+        var container = isLocal
+            ? '#local-video-container'
+            : '#remote-video-container';
+
+        $(container).find('[data-track-sid="' + track.sid + '"]').remove();
+
+        $(element).attr('data-track-sid', track.sid);
+
+        $(container).append(element);
+    }
+
+    function attachExistingRemoteTracks() {
+        if (!liveKitRoom) return;
+
+        liveKitRoom.remoteParticipants.forEach(function (participant) {
+            participant.trackPublications.forEach(function (publication) {
+                if (publication.isSubscribed && publication.track) {
+                    attachVideoTrack(publication.track, participant, false);
+                }
+            });
+        });
+    }
+
+    function resetVideoCallUI() {
+        clearVideoContainer('#local-video-container');
+        clearVideoContainer('#remote-video-container');
+
+        $('#local-video-container').html(
+            '<span class="text-white-50">Your camera</span>'
+        );
+
+        $('#remote-video-container').html(
+            '<span class="text-white-50">Waiting for the other participant...</span>'
+        );
+
+        $('#video-call-indicator').hide();
+        $('#end-video-call').hide();
+        $('#toggle-video, #toggle-microphone').prop('disabled', true);
+
+        $('#start-video-consultation').prop('disabled', false);
+
+        setVideoCallStatus('Not connected');
+    }
+
+    async function endLiveKitCall() {
+        if (liveKitRoom) {
+            await liveKitRoom.disconnect();
+            liveKitRoom = null;
+        }
+
+        resetVideoCallUI();
+    }
+
+    async function startDoctorVideoCall() {
+        if (!currentConsultationId) {
+            main.msg(
+                'Please save the consultation as Draft first.',
+                'warning'
+            );
+            return;
+        }
+
+        if (typeof LivekitClient === 'undefined') {
+            main.msg('LiveKit SDK failed to load. Please refresh the page.', 'error');
+            return;
+        }
+
+        if (liveKitRoom) {
+            main.msg('You are already connected to the video call.', 'info');
+            return;
+        }
+
+        $('#start-video-consultation').prop('disabled', true);
+        $('#video-consultation-panel').show();
+
+        setVideoCallStatus('Preparing video call...');
+
+        ajaxRequest(
+            'generateVideoToken',
+            {
+                consultation_id: currentConsultationId
+            },
+            async function (response) {
+
+                if (!response || !response.success || !response.data) {
+                    $('#start-video-consultation').prop('disabled', false);
+
+                    setVideoCallStatus('Unable to start call');
+
+                    main.msg(
+                        response && response.msg
+                            ? response.msg
+                            : 'Unable to generate video call token.',
+                        'error'
+                    );
+
+                    return;
+                }
+
+                var callData = response.data;
+
+                if (!callData.server_url || !callData.token) {
+                    $('#start-video-consultation').prop('disabled', false);
+                    setVideoCallStatus('Invalid video call credentials.');
+                    main.msg('The server returned incomplete LiveKit credentials.', 'error');
+                    return;
+                }
+
+                try {
+                    liveKitRoom = new LivekitClient.Room({
+                        adaptiveStream: true,
+                        dynacast: true
+                    });
+
+                    liveKitRoom.on(
+                        LivekitClient.RoomEvent.TrackSubscribed,
+                        function (track, publication, participant) {
+                            attachVideoTrack(track, participant, false);
+                        }
+                    );
+
+                    liveKitRoom.on(
+                        LivekitClient.RoomEvent.TrackUnsubscribed,
+                        function (track) {
+                            track.detach().forEach(function (element) {
+                                element.remove();
+                            });
+                        }
+                    );
+
+                    liveKitRoom.on(
+                        LivekitClient.RoomEvent.Disconnected,
+                        function () {
+                            liveKitRoom = null;
+                            resetVideoCallUI();
+                        }
+                    );
+
+                    setVideoCallStatus('Connecting to LiveKit...');
+
+                    await liveKitRoom.connect(
+                        callData.server_url,
+                        callData.token
+                    );
+
+                    await liveKitRoom.localParticipant.setCameraEnabled(true, {
+                        resolution: {
+                            width: 640,
+                            height: 360,
+                            frameRate: 15
+                        }
+                    });
+
+                    await liveKitRoom.localParticipant.setMicrophoneEnabled(true);
+                    var localCamera = liveKitRoom.localParticipant.getTrackPublication(
+                        LivekitClient.Track.Source.Camera
+                    );
+
+                    if (localCamera && localCamera.videoTrack) {
+                        attachVideoTrack(
+                            localCamera.videoTrack,
+                            liveKitRoom.localParticipant,
+                            true
+                        );
+                    }
+
+                    // Attach microphone track so the local audio is published.
+                    // Do not attach it to the local video container.
+
+                    attachExistingRemoteTracks();
+
+                    $('#video-call-indicator').show();
+                    $('#end-video-call').show();
+                    $('#toggle-video, #toggle-microphone').prop('disabled', false);
+
+                    setVideoCallStatus('Connected. Waiting for the parent to join...');
+
+                    main.msg('Connected to the video consultation.', 'success');
+
+                } catch (error) {
+                    console.error('LiveKit connection error:', error);
+
+                    if (liveKitRoom) {
+                        await liveKitRoom.disconnect();
+                        liveKitRoom = null;
+                    }
+
+                    resetVideoCallUI();
+
+                    main.msg(
+                        'Unable to connect to the video call. Check your camera, microphone and internet connection.',
+                        'error'
+                    );
+                }
+            }
+        ).fail(function () {
+            $('#start-video-consultation').prop('disabled', false);
+            setVideoCallStatus('Unable to start call');
+        });
+    }
+
+    $('#start-video-consultation').on('click', function () {
+        startDoctorVideoCall();
+    });
+
+    $('#end-video-call').on('click', function () {
+        endLiveKitCall();
+    });
+
+    $('#toggle-video').on('click', async function () {
+        if (!liveKitRoom) return;
+
+        try {
+            isCameraEnabled = !isCameraEnabled;
+
+            await liveKitRoom.localParticipant.setCameraEnabled(
+                isCameraEnabled, {
+                    resolution: {
+                        width: 640,
+                        height: 360,
+                        frameRate: 15
+                    }
+                }
+            );
+
+            $(this).toggleClass('active', !isCameraEnabled);
+            $(this).html(
+                isCameraEnabled
+                    ? '<i class="mdi mdi-video"></i> Camera'
+                    : '<i class="mdi mdi-video-off"></i> Camera Off'
+            );
+        } catch (error) {
+            console.error(error);
+            main.msg('Unable to change camera state.', 'error');
+        }
+    });
+
+    $('#toggle-microphone').on('click', async function () {
+        if (!liveKitRoom) return;
+
+        try {
+            isMicrophoneEnabled = !isMicrophoneEnabled;
+
+            await liveKitRoom.localParticipant.setMicrophoneEnabled(
+                isMicrophoneEnabled
+            );
+
+            $(this).toggleClass('active', !isMicrophoneEnabled);
+            $(this).html(
+                isMicrophoneEnabled
+                    ? '<i class="mdi mdi-microphone"></i> Microphone'
+                    : '<i class="mdi mdi-microphone-off"></i> Muted'
+            );
+        } catch (error) {
+            console.error(error);
+            main.msg('Unable to change microphone state.', 'error');
+        }
+    });
+
+    // Reset call UI when the consultation modal is closed.
+    modalElement.addEventListener('hidden.bs.modal', function () {
+        if (liveKitRoom) {
+            endLiveKitCall();
+        }
+
+        $('#video-consultation-panel').hide();
+    });
+
+
+
 });

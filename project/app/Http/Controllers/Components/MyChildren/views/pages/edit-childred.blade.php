@@ -21,7 +21,7 @@ $medical_history = htmlspecialchars($child->medical_history ?? '', ENT_QUOTES, '
             <div class="section-title-row mb-4">
 
                 <div>
-                    <h5>Update Child Information</h5>
+                    <h5>Update Information</h5>
                     <p>Update the selected patient's profile information.</p>
                 </div>
 

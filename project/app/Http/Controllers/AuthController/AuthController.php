@@ -118,8 +118,13 @@ class AuthController extends Controller
         $otp_code = random_int(1000, 9999);
         $data['otp_code'] = $otp_code;
         $data['password'] = Hash::make($password);
+
         if ($this->processOtpV2($data)['success']) {
             $res = $this->model->insert('tbl_users', $data);
+            $create_profile = $this->createChild($post,$res['id']);
+            if (!$create_profile['success']) {
+                return $create_profile;
+            }
             if ($res) {
                 $baseurl = BASEURL;
                 $response['success'] = true;
@@ -135,6 +140,125 @@ class AuthController extends Controller
         }
 
         return response()->json($response);
+    }
+    public function createChild($post,$user_id){
+
+        $response = [
+            'success' => false,
+            'exist' => false,
+            'msg' => ''
+        ];
+
+        $first_name = trim($post['first_name'] ?? '');
+        $middle_name = trim($post['middle_name'] ?? '');
+        $last_name = trim($post['last_name'] ?? '');
+        $date_of_birth = trim($post['date_of_birth'] ?? '');
+
+        $sex = $post['sex'] ?? '';
+        $blood_type = $post['blood_type'] ?? 'Unknown';
+        $allergies = trim($post['allergies'] ?? '');
+        $medical_history = trim($post['medical_history'] ?? '');
+
+        // Required validation
+        if (
+            $first_name === '' ||
+            $last_name === '' ||
+            $date_of_birth === '' ||
+            !in_array($sex, ['Male', 'Female'], true)
+        ) {
+            $response['msg'] = 'Please complete all required fields.';
+            return $response;
+        }
+
+        // Validate date format and prevent future birth dates
+        $birthDate = strtotime($date_of_birth);
+
+        if (
+            !$birthDate ||
+            date('Y-m-d', $birthDate) !== $date_of_birth ||
+            $birthDate > strtotime(date('Y-m-d'))
+        ) {
+            return [
+                'success' => false,
+                'exist' => false,
+                'msg' => 'Invalid date of birth.'
+            ];
+        }
+
+
+
+        $user_id = $user_id; // Adjust based on your session structure
+
+        // Build full name
+        $full_name = implode(' ', array_filter([
+            $first_name,
+            $middle_name,
+            $last_name
+        ], function($value) {
+            return $value !== '';
+        }));
+
+        // Check duplicate full name + birthday + parent
+        $sql = "
+            SELECT child_id
+            FROM tbl_child_profiles
+            WHERE user_id = ?
+            AND LOWER(TRIM(CONCAT_WS(
+                ' ',
+                TRIM(first_name),
+                NULLIF(TRIM(middle_name), ''),
+                TRIM(last_name)
+            ))) = LOWER(?)
+            AND date_of_birth = ?
+            LIMIT 1
+        ";
+
+        $result = $this->model->getRow(
+            $sql,
+            [$user_id, $full_name, $date_of_birth]
+        );
+
+        if ($result) {
+
+            $response['exist'] = true;
+            $response['msg'] = 'Child profile already exists with the same full name and date of birth.';
+
+            return $response;
+
+        }
+
+        // Insert data
+        $data = [
+            'user_id' => $user_id,
+            'first_name' => $first_name,
+            'middle_name' => $middle_name ?: null,
+            'last_name' => $last_name,
+            'date_of_birth' => $date_of_birth,
+            'sex' => $sex,
+            'blood_type' => $blood_type ?: 'Unknown',
+            'allergies' => $allergies ?: null,
+            'medical_history' => $medical_history ?: null,
+            'created_at' => date(SQLDATETIME)
+        ];
+
+        $res = $this->model->insert(
+            'tbl_child_profiles',
+            $data
+        );
+
+        if ($res) {
+
+            $response['success'] = true;
+            $response['msg'] = 'Child profile successfully added!';
+
+        } else {
+
+            $response['msg'] = 'Unable to save child profile. Please try again.';
+
+        }
+
+        return $response;
+
     }
     public function confirmOtp(){
         $post = Request::post();

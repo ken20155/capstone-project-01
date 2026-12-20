@@ -50,6 +50,7 @@ class MainController extends Controller
             $data['session'] = $session;
             //$data['sidebar'] = $menu['sidebar'];
             //$data['directory'] = $menu['get_menu_directory'];
+            $params = $this->getStaticTitle($params);
             $data['title']  =  str_replace(' ', ' ', ucwords(str_replace('-', ' ', $params)));
             $data['params'] =  $params;//str_replace(' ', ' ', ucwords(str_replace('-', ' ', $params)));
             $data['content'] = view('content', $data)->render();
@@ -74,6 +75,18 @@ class MainController extends Controller
         }else{ 
             return 'Page Not Exist';
         }
+    }
+    private function getStaticTitle($params){
+        switch ($params) {
+            case 'my-children':
+                $params = 'Patients';
+                break;
+            
+            default:
+                $params = $params;
+                break;
+        }
+        return $params;
     }
     private function allPluginsSource(){
         $baseurl = BASEURL;
@@ -110,6 +123,7 @@ class MainController extends Controller
                     '<script src="'.$baseurl.'public/plugins/assets/libs/node-waves/waves.min.js"></script>',
                     '<script src="'.$baseurl.'public/plugins/assets/libs/block-ui/jquery.blockUI.min.js"></script>',
                     '<script src="'.$baseurl.'public/plugins/assets/libs/sweetalert/sweetalert.min.js"></script>',#<!-- Sweet Alerts js -->
+                    '<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>',
                     # <!-- calendar -->
                     '<script src="'.$baseurl.'public/plugins/assets/libs/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>',
                     '<script src="'.$baseurl.'public/plugins/assets/libs/moment/min/moment.min.js"></script>',
@@ -301,7 +315,7 @@ class MainController extends Controller
                         <li>
                             <a href="my-children" class=" waves-effect">
                                 <i class="dripicons-user-group"></i>
-                                <span>My Children</span>
+                                <span>Patients</span>
                             </a>
                         </li>
                         <li>

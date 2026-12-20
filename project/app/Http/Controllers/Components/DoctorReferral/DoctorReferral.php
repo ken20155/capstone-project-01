@@ -52,11 +52,14 @@ class DoctorReferral
             $data['referrals'] = $this->model->getResults("
                 SELECT r.referral_id, r.consultation_id, r.referred_to, r.reason,
                        r.referral_date, r.remarks, cp.child_id, cp.first_name,
-                       cp.middle_name, cp.last_name, a.appointment_number
+                       cp.middle_name, cp.last_name, a.appointment_number,
+                       r.doctor_id, COALESCE(NULLIF(u.fullname, ''),
+                           TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name))) AS doctor_name
                 FROM tbl_referrals r
                 INNER JOIN tbl_consultations c ON c.consultation_id = r.consultation_id
                 INNER JOIN tbl_appointments a ON a.appointment_id = c.appointment_id
                 INNER JOIN tbl_child_profiles cp ON cp.child_id = c.child_id
+                LEFT JOIN tbl_users u ON u.user_id = r.doctor_id
                 WHERE r.doctor_id = ? AND c.doctor_id = ? AND c.status = 'Completed'
                 ORDER BY r.referral_date DESC, r.referral_id DESC
             ", [$doctorId, $doctorId]) ?: [];
@@ -88,11 +91,14 @@ class DoctorReferral
 
         $referral = $this->model->getRow("
             SELECT r.*, c.consultation_date, cp.first_name, cp.middle_name,
-                   cp.last_name, a.appointment_number
+                   cp.last_name, a.appointment_number,
+                   COALESCE(NULLIF(u.fullname, ''),
+                       TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.middle_name, ''), u.last_name))) AS doctor_name
             FROM tbl_referrals r
             INNER JOIN tbl_consultations c ON c.consultation_id = r.consultation_id
             INNER JOIN tbl_appointments a ON a.appointment_id = c.appointment_id
             INNER JOIN tbl_child_profiles cp ON cp.child_id = c.child_id
+            LEFT JOIN tbl_users u ON u.user_id = r.doctor_id
             WHERE r.referral_id = ? AND r.doctor_id = ?
               AND c.doctor_id = ? AND c.status = 'Completed'
             LIMIT 1

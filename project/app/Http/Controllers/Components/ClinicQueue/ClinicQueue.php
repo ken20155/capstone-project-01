@@ -39,6 +39,123 @@ class ClinicQueue
         return response()->json(['success' => $success, 'msg' => $msg, 'data' => $data]);
     }
 
+    /** Send one SMS event per queue entry. The unique key in tbl_queue_sms_logs
+     * prevents duplicate messages when the queue page refreshes or is polled.
+     */
+    private function sendQueueSms($queueId, $eventType, $message)
+    {
+        try {
+            $recipient = DB::table('tbl_queues as q')
+                ->join('tbl_appointments as a', 'a.appointment_id', '=', 'q.appointment_id')
+                ->leftJoin('tbl_users as u', 'u.user_id', '=', 'a.user_id')
+                ->where('q.queue_id', $queueId)
+                ->value('u.phone_number');
+
+            $recipient = trim((string)$recipient);
+            if ($recipient === '') {
+                return false;
+            }
+
+            // Claim the event first. A duplicate event will not send another SMS.
+            $inserted = DB::table('tbl_queue_sms_logs')->insertOrIgnore([
+                'queue_id' => $queueId,
+                'event_type' => $eventType,
+                'recipient' => $recipient,
+                'message' => $message,
+                'status' => 'Sending',
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+
+            if (!$inserted) {
+                return false;
+            }
+
+            $sms = [
+                'action' => '/sms_messages',
+                'recipient' => $recipient,
+                'content' => $message
+            ];
+
+            $response = Helpers::smsSenderV3($sms);
+            $responseText = is_string($response)
+                ? $response
+                : json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+            // Treat explicit failure responses as failed; otherwise preserve the helper's response.
+            $failed = false;
+            if (is_array($response)) {
+                $failed = (isset($response['success']) && $response['success'] === false)
+                    || (isset($response['status']) && in_array(strtolower((string)$response['status']), ['failed', 'error'], true));
+            } elseif (is_object($response)) {
+                $failed = (isset($response->success) && $response->success === false)
+                    || (isset($response->status) && in_array(strtolower((string)$response->status), ['failed', 'error'], true));
+            }
+
+            DB::table('tbl_queue_sms_logs')
+                ->where('queue_id', $queueId)
+                ->where('event_type', $eventType)
+                ->update([
+                    'status' => $failed ? 'Failed' : 'Sent',
+                    'response' => $responseText,
+                    'sent_at' => $failed ? null : now(),
+                    'updated_at' => now()
+                ]);
+
+            return !$failed;
+        } catch (Throwable $e) {
+            // SMS errors must not roll back check-in or queue actions.
+            try {
+                DB::table('tbl_queue_sms_logs')->where('queue_id', $queueId)
+                    ->where('event_type', $eventType)
+                    ->update(['status' => 'Failed', 'response' => $e->getMessage(), 'updated_at' => now()]);
+            } catch (Throwable $ignored) {
+                // The log table may not have been installed yet.
+            }
+            return false;
+        }
+    }
+
+    /** Return the waiting patient's live rank, based on queue_order. */
+    private function getQueuePosition($queueId)
+    {
+        $queue = DB::table('tbl_queues')
+            ->where('queue_id', $queueId)
+            ->whereIn('status', ['Waiting', 'Pending'])
+            ->first();
+
+        if (!$queue) return null;
+
+        return DB::table('tbl_queues')
+            ->where('queue_date', $queue->queue_date)
+            ->whereIn('status', ['Waiting', 'Pending'])
+            ->where(function ($query) use ($queue) {
+                $query->where('queue_order', '<', $queue->queue_order)
+                    ->orWhere(function ($sub) use ($queue) {
+                        $sub->where('queue_order', $queue->queue_order)
+                            ->where('queue_id', '<=', $queue->queue_id);
+                    });
+            })
+            ->count();
+    }
+
+    /** Notify whoever is currently third in the active waiting line. */
+    private function notifyThirdInQueue()
+    {
+        $third = DB::table('tbl_queues')
+            ->where('queue_date', date('Y-m-d'))
+            ->whereIn('status', ['Waiting', 'Pending'])
+            ->orderBy('queue_order')
+            ->orderBy('queue_id')
+            ->skip(2)
+            ->first();
+
+        if ($third) {
+            $message = 'Your queue position is now #3. Please get ready; your turn is approaching.';
+            $this->sendQueueSms((int)$third->queue_id, 'position_3', $message);
+        }
+    }
+
     public function defaultPage($params)
     {
         if (!$this->staffId()) abort(403, 'Unauthorized access.');
@@ -119,7 +236,17 @@ class ClinicQueue
                     'updated_at' => now()
                 ]);
             });
-            return $this->jsonResponse(true, 'Patient checked in and added to the queue.', ['queue_id' => $queueId]);
+            $position = $this->getQueuePosition($queueId);
+            if ($position !== null) {
+                $message = 'Check-in successful. Your current queue position is #' . $position . '. Please wait for your turn.';
+                $this->sendQueueSms($queueId, 'check_in', $message);
+            }
+            $this->notifyThirdInQueue();
+
+            return $this->jsonResponse(true, 'Patient checked in and added to the queue.', [
+                'queue_id' => $queueId,
+                'queue_position' => $position
+            ]);
         } catch (Throwable $e) {
             return $this->jsonResponse(false, $e instanceof \Exception ? $e->getMessage() : 'Unable to check in this patient.');
         }
@@ -167,6 +294,9 @@ class ClinicQueue
                 }
                 DB::table('tbl_queues')->where('queue_id', $queueId)->update($update);
             });
+            // Queue position may have changed after call, skip, requeue, or cancel.
+            $this->notifyThirdInQueue();
+
             $messages = ['call'=>'Patient marked as In Consultation.','skip'=>'Patient skipped.',
                 'requeue'=>'Patient returned to the end of the queue.','cancel'=>'Queue entry cancelled.'];
             return $this->jsonResponse(true, $messages[$action]);

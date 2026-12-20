@@ -8,12 +8,12 @@
 
                 <div>
                     <h5>Patient Profiles</h5>
-                    <p>View and manage children linked to your account.</p>
+                    <p>View and manage profile linked to your account.</p>
                 </div>
 
                 <a href="?page=add-childred" class="btn btn-primary">
                     <i class="mdi mdi-plus me-1"></i>
-                    Add Child Profile
+                    Add Profile
                 </a>
 
             </div>

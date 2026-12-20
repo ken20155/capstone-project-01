@@ -605,7 +605,64 @@
                     </div>
 
                 </form>
+                <!-- VIDEO CONSULTATION -->
+                <div id="video-consultation-panel" class="mt-4" style="display:none;">
 
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h6 class="fw-bold mb-1">Video Consultation</h6>
+                            <small id="video-call-status" class="text-muted">
+                                Not connected
+                            </small>
+                        </div>
+                        <span class="badge bg-success" id="video-call-indicator" style="display:none;">
+                            Live
+                        </span>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <div class="bg-dark rounded overflow-hidden position-relative"
+                                style="min-height:300px;">
+                                <div id="remote-video-container"
+                                    class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                    <span class="text-white-50">
+                                        Waiting for the other participant...
+                                    </span>
+                                </div>
+                            </div>
+                            <small class="text-muted">Other participant</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="bg-dark rounded overflow-hidden"
+                                style="min-height:180px;">
+                                <div id="local-video-container"
+                                    class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                    <span class="text-white-50">Your camera</span>
+                                </div>
+                            </div>
+                            <small class="text-muted">You</small>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-secondary"
+                                id="toggle-video" disabled>
+                            <i class="mdi mdi-video"></i> Camera
+                        </button>
+
+                        <button type="button" class="btn btn-outline-secondary"
+                                id="toggle-microphone" disabled>
+                            <i class="mdi mdi-microphone"></i> Microphone
+                        </button>
+
+                        <button type="button" class="btn btn-danger"
+                                id="end-video-call" style="display:none;">
+                            <i class="mdi mdi-phone-hangup"></i> End Call
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <div class="modal-footer d-flex justify-content-between">
@@ -633,6 +690,13 @@
                     </button>
 
                     <button type="button"
+                            class="btn btn-success"
+                            id="start-video-consultation">
+                        <i class="mdi mdi-video-outline me-1"></i>
+                        Start Video Consultation
+                    </button>
+
+                    <button type="button"
                             class="btn btn-primary"
                             id="complete-consultation">
                         <i class="mdi mdi-check-circle-outline me-1"></i>
@@ -646,6 +710,8 @@
         </div>
     </div>
 </div>
+
+
 
 
 <script>

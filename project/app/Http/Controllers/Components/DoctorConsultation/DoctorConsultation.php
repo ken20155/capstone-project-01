@@ -6,6 +6,9 @@ use App\Models\MainModel;
 use App\Http\Controllers\Helpers\Helpers;
 use Illuminate\Support\Facades\DB;
 use Throwable;
+use Agence104\LiveKit\AccessToken;
+use Agence104\LiveKit\AccessTokenOptions;
+use Agence104\LiveKit\VideoGrant;
 
 class DoctorConsultation
 {
@@ -852,6 +855,143 @@ public function saveConsultation()
         }
     }
 
+
+    /**
+     * Generate a secure LiveKit token for the assigned doctor.
+     */
+    public function generateVideoToken()
+    {
+        $doctorId = $this->doctorId();
+
+        if (!$doctorId) {
+            return $this->jsonResponse(false, 'Unauthorized access.');
+        }
+
+        $post = Helpers::post();
+        $consultationId = (int) ($post['consultation_id'] ?? 0);
+
+        if (!$consultationId) {
+            return $this->jsonResponse(false, 'Invalid consultation.');
+        }
+
+        try {
+
+            // Verify that this consultation belongs to the logged-in doctor.
+            $consultation = DB::table('tbl_consultations as c')
+                ->join('tbl_appointments as a', 'a.appointment_id', '=', 'c.appointment_id')
+                ->where('c.consultation_id', $consultationId)
+                ->where('c.doctor_id', $doctorId)
+                ->where('a.doctor_id', $doctorId)
+                ->where('a.status', 'Confirmed')
+                ->where('c.status', 'Draft')
+                ->select(
+                    'c.consultation_id',
+                    'c.doctor_id',
+                    'a.appointment_id'
+                )
+                ->first();
+
+            if (!$consultation) {
+                return $this->jsonResponse(
+                    false,
+                    'Consultation not found or video call is not available.'
+                );
+            }
+
+            // Create or reuse a waiting/active video session.
+            $videoSession = DB::transaction(function () use (
+                $consultationId,
+                $doctorId
+            ) {
+
+                $session = DB::table('tbl_consultation_video_sessions')
+                    ->where('consultation_id', $consultationId)
+                    ->whereIn('status', ['Waiting', 'Active'])
+                    ->orderByDesc('video_session_id')
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($session) {
+                    return $session;
+                }
+
+                $roomName = 'checkup-' . $consultationId . '-' .
+                    bin2hex(random_bytes(12));
+
+                $sessionId = DB::table('tbl_consultation_video_sessions')
+                    ->insertGetId([
+                        'consultation_id' => $consultationId,
+                        'room_name' => $roomName,
+                        'status' => 'Waiting',
+                        'created_by' => $doctorId,
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ]);
+
+                return DB::table('tbl_consultation_video_sessions')
+                    ->where('video_session_id', $sessionId)
+                    ->first();
+            });
+
+            if (!$videoSession) {
+                return $this->jsonResponse(
+                    false,
+                    'Unable to create video session.'
+                );
+            }
+
+            
+            // Generate the doctor's LiveKit access token.
+            $identity = 'doctor-' . $doctorId;
+
+            $tokenOptions = (new AccessTokenOptions())
+                ->setIdentity($identity)
+                ->setName($this->session['fullname'] ?? 'Doctor')
+                ->setTtl(3600);
+
+            $videoGrant = (new VideoGrant())
+                ->setRoomJoin()
+                ->setRoomName($videoSession->room_name)
+                ->setCanPublish(true)
+                ->setCanSubscribe(true);
+
+            $token = (new AccessToken(
+                config('services.livekit.api_key'),
+                config('services.livekit.api_secret')
+            ))
+                ->init($tokenOptions)
+                ->setGrant($videoGrant)
+                ->toJwt();
+
+            return $this->jsonResponse(
+                true,
+                'Video call token generated successfully.',
+                [
+                    'video_session_id' => $videoSession->video_session_id,
+                    'consultation_id' => $consultationId,
+                    'room_name' => $videoSession->room_name,
+                    'server_url' => config('services.livekit.url'),
+                    'token' => $token,
+                    'identity' => $identity,
+                    'expires_in' => 3600
+                ]
+            );
+
+
+        } catch (Throwable $e) {
+
+            \Log::error('LiveKit token generation failed', [
+                'doctor_id' => $doctorId,
+                'consultation_id' => $consultationId,
+                'error' => $e->getMessage()
+            ]);
+
+            return $this->jsonResponse(
+                false,
+                'Unable to generate video call token. Please try again.'
+            );
+        }
+    }
 
 
 }

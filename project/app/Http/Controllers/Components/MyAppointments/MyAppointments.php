@@ -8,6 +8,9 @@ use App\Http\Controllers\Helpers\Helpers;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use Agence104\LiveKit\AccessToken;
+use Agence104\LiveKit\AccessTokenOptions;
+use Agence104\LiveKit\VideoGrant;
 
 class MyAppointments extends Controller
 {
@@ -359,4 +362,119 @@ class MyAppointments extends Controller
             ];
         }
     }
+
+
+    // ==========================================
+    // GENERATE PARENT VIDEO TOKEN
+    // ==========================================
+
+    public function generateParentVideoToken()
+    {
+        if (!$this->isPatientParent()) {
+            return [
+                'success' => false,
+                'msg' => 'Unauthorized access.'
+            ];
+        }
+
+        $post = Helpers::allr();
+        $appointmentId = (int) ($post['appointment_id'] ?? 0);
+
+        if ($appointmentId <= 0) {
+            return [
+                'success' => false,
+                'msg' => 'Invalid appointment.'
+            ];
+        }
+
+        try {
+
+            // Verify that this appointment belongs to the logged-in parent.
+            // Also retrieve the associated consultation and available video session.
+            $record = DB::table('tbl_appointments as a')
+                ->join('tbl_consultations as c', 'c.appointment_id', '=', 'a.appointment_id')
+                ->join('tbl_consultation_video_sessions as vs', 'vs.consultation_id', '=', 'c.consultation_id')
+                ->where('a.appointment_id', $appointmentId)
+                ->where('a.user_id', $this->parentId())
+                ->where('a.status', 'Confirmed')
+                ->whereIn('vs.status', ['Waiting', 'Active'])
+                ->where('c.status', 'Draft')
+                ->orderByDesc('vs.video_session_id')
+                ->select([
+                    'a.appointment_id',
+                    'c.consultation_id',
+                    'c.doctor_id',
+                    'vs.video_session_id',
+                    'vs.room_name'
+                ])
+                ->first();
+
+            if (!$record) {
+                return [
+                    'success' => false,
+                    'msg' => 'The video consultation is not available yet. Please wait for your doctor to start the call.'
+                ];
+            }
+
+            $livekitUrl = config('services.livekit.url');
+            $livekitApiKey = config('services.livekit.api_key');
+            $livekitApiSecret = config('services.livekit.api_secret');
+
+            if (!$livekitUrl || !$livekitApiKey || !$livekitApiSecret) {
+                Log::error('LiveKit configuration is incomplete.');
+                return [
+                    'success' => false,
+                    'msg' => 'Video consultation is temporarily unavailable.'
+                ];
+            }
+
+            $identity = 'parent-' . $this->parentId();
+
+            $tokenOptions = (new AccessTokenOptions())
+                ->setIdentity($identity)
+                ->setName($this->session['fullname'] ?? 'Parent')
+                ->setTtl(3600);
+
+            $videoGrant = (new VideoGrant())
+                ->setRoomJoin()
+                ->setRoomName($record->room_name)
+                ->setCanPublish(true)
+                ->setCanSubscribe(true);
+
+            $token = (new AccessToken(
+                $livekitApiKey,
+                $livekitApiSecret
+            ))
+                ->init($tokenOptions)
+                ->setGrant($videoGrant)
+                ->toJwt();
+
+            return [
+                'success' => true,
+                'msg' => 'Video consultation is ready.',
+                'data' => [
+                    'video_session_id' => $record->video_session_id,
+                    'consultation_id' => $record->consultation_id,
+                    'room_name' => $record->room_name,
+                    'server_url' => $livekitUrl,
+                    'token' => $token,
+                    'identity' => $identity,
+                    'expires_in' => 3600
+                ]
+            ];
+
+        } catch (\Throwable $e) {
+
+            Log::error(
+                'Parent LiveKit Token Error: ' . $e->getMessage()
+            );
+
+            return [
+                'success' => false,
+                'msg' => 'Unable to join the video consultation. Please try again.'
+            ];
+        }
+    }
+
+
 }

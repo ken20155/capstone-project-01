@@ -225,6 +225,95 @@
                     24 hours before the scheduled appointment.
                 </div>
 
+                <!-- VIDEO CONSULTATION -->
+                <div class="card border mt-3" id="parent-video-card" style="display:none;">
+                    <div class="card-body">
+                
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <h6 class="mb-1">
+                                    <i class="mdi mdi-video-outline me-1"></i>
+                                    Video Consultation
+                                </h6>
+                                <small class="text-muted" id="parent-video-status">
+                                    Waiting for doctor...
+                                </small>
+                            </div>
+                
+                            <span class="badge bg-success" id="parent-video-live"
+                                style="display:none;">
+                                Live
+                            </span>
+                        </div>
+                
+                        <div id="parent-video-panel" style="display:none;">
+                
+                            <div class="row g-3">
+                
+                                <div class="col-md-8">
+                                    <div class="bg-dark rounded overflow-hidden"
+                                        style="min-height:260px;">
+                                        <div id="parent-remote-video"
+                                            class="w-100 d-flex align-items-center justify-content-center"
+                                            style="min-height:260px;">
+                                            <span class="text-white-50">
+                                                Waiting for doctor video...
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Doctor</small>
+                                </div>
+                
+                                <div class="col-md-4">
+                                    <div class="bg-dark rounded overflow-hidden"
+                                        style="min-height:160px;">
+                                        <div id="parent-local-video"
+                                            class="w-100 d-flex align-items-center justify-content-center"
+                                            style="min-height:160px;">
+                                            <span class="text-white-50">Your camera</span>
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">You</small>
+                                </div>
+                
+                            </div>
+                
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                
+                                <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    id="parent-toggle-video" disabled>
+                                    <i class="mdi mdi-video"></i> Camera
+                                </button>
+                
+                                <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    id="parent-toggle-mic" disabled>
+                                    <i class="mdi mdi-microphone"></i> Microphone
+                                </button>
+                
+                                <button type="button"
+                                    class="btn btn-danger"
+                                    id="parent-end-video"
+                                    style="display:none;">
+                                    <i class="mdi mdi-phone-hangup me-1"></i>
+                                    Leave Call
+                                </button>
+                
+                            </div>
+                
+                        </div>
+                
+                        <button type="button"
+                            class="btn btn-success w-100"
+                            id="parent-join-video">
+                            <i class="mdi mdi-video me-1"></i>
+                            Join Video Consultation
+                        </button>
+                
+                    </div>
+                </div>
+
             </div>
 
             <div class="modal-footer">

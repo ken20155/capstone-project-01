@@ -20,7 +20,7 @@
   </div>
   <div class="alert alert-info small"><i class="mdi mdi-information-outline me-1"></i>Only completed consultations assigned to your doctor account are eligible for referral.</div>
   <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="referral-table">
-   <thead><tr><th>PATIENT</th><th>APPOINTMENT NO.</th><th>REFERRED TO</th><th>REASON</th><th>REFERRAL DATE</th><th class="text-center">ACTIONS</th></tr></thead><tbody>
+   <thead><tr><th>PATIENT</th><th>APPOINTMENT NO.</th><th>REFERRED TO</th><th>REASON</th><th>REFERRAL DATE</th><th>CREATED BY</th><th class="text-center">ACTIONS</th></tr></thead><tbody>
    <?php if (!empty($referrals)): foreach ($referrals as $r): $patientName = trim($r->first_name . ' ' . ($r->middle_name ?? '') . ' ' . $r->last_name); ?>
     <tr class="referral-row">
      <td><div class="referral-patient-name"><?= htmlspecialchars($patientName, ENT_QUOTES, 'UTF-8') ?></div><div class="referral-subtitle">Patient ID: #<?= (int) $r->child_id ?></div></td>
@@ -28,14 +28,16 @@
      <td><?= htmlspecialchars($r->referred_to, ENT_QUOTES, 'UTF-8') ?></td>
      <td><?= htmlspecialchars(mb_strimwidth($r->reason, 0, 85, '...'), ENT_QUOTES, 'UTF-8') ?></td>
      <td><?= date('M d, Y h:i A', strtotime($r->referral_date)) ?></td>
+     <td><div class="referral-patient-name"><?= htmlspecialchars($r->doctor_name ?: 'Doctor', ENT_QUOTES, 'UTF-8') ?></div><div class="referral-subtitle">Doctor ID: #<?= (int) $r->doctor_id ?></div></td>
      <td class="text-center"><div class="d-flex justify-content-center gap-1">
+      <button type="button" class="btn btn-sm btn-outline-success btn-print-referral" data-referral-id="<?= (int) $r->referral_id ?>" title="Print"><i class="mdi mdi-printer"></i></button>
       <button type="button" class="btn btn-sm btn-outline-secondary btn-view-referral" data-referral-id="<?= (int) $r->referral_id ?>" title="View"><i class="mdi mdi-eye-outline"></i></button>
       <button type="button" class="btn btn-sm btn-outline-primary btn-edit-referral" data-referral-id="<?= (int) $r->referral_id ?>" title="Edit"><i class="mdi mdi-pencil-outline"></i></button>
       <button type="button" class="btn btn-sm btn-outline-danger btn-delete-referral" data-referral-id="<?= (int) $r->referral_id ?>" title="Delete"><i class="mdi mdi-delete-outline"></i></button>
      </div></td>
     </tr>
    <?php endforeach; else: ?>
-    <tr><td colspan="6" class="text-center py-5"><i class="mdi mdi-file-document-outline text-muted" style="font-size:40px"></i><h6 class="mt-2 mb-1">No referrals yet</h6><p class="text-muted small mb-0">Referrals you create will appear here.</p></td></tr>
+    <tr><td colspan="7" class="text-center py-5"><i class="mdi mdi-file-document-outline text-muted" style="font-size:40px"></i><h6 class="mt-2 mb-1">No referrals yet</h6><p class="text-muted small mb-0">Referrals you create will appear here.</p></td></tr>
    <?php endif; ?>
    </tbody></table></div>
   <div class="text-muted small mt-3">Total Referrals: <strong><?= count($referrals ?? []) ?></strong></div>

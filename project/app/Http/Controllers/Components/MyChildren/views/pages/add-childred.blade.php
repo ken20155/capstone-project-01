@@ -6,8 +6,8 @@
 
             <div class="section-title-row mb-4">
                 <div>
-                    <h5>Add Child Profile</h5>
-                    <p>Create a patient profile for your child.</p>
+                    <h5>Add Profile</h5>
+                    <p>Create a patient profile.</p>
                 </div>
 
                 <a href="my-children" class="btn btn-light">
