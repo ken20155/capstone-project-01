@@ -874,7 +874,7 @@ public function saveConsultation()
             return $this->jsonResponse(false, 'Invalid consultation.');
         }
 
-        try {
+        // try {
 
             // Verify that this consultation belongs to the logged-in doctor.
             $consultation = DB::table('tbl_consultations as c')
@@ -978,19 +978,19 @@ public function saveConsultation()
             );
 
 
-        } catch (Throwable $e) {
+        // } catch (Throwable $e) {
 
-            \Log::error('LiveKit token generation failed', [
-                'doctor_id' => $doctorId,
-                'consultation_id' => $consultationId,
-                'error' => $e->getMessage()
-            ]);
+        //     \Log::error('LiveKit token generation failed', [
+        //         'doctor_id' => $doctorId,
+        //         'consultation_id' => $consultationId,
+        //         'error' => $e->getMessage()
+        //     ]);
 
-            return $this->jsonResponse(
-                false,
-                'Unable to generate video call token. Please try again.'
-            );
-        }
+        //     return $this->jsonResponse(
+        //         false,
+        //         'Unable to generate video call token. Please try again.'
+        //     );
+        // }
     }
 
 
