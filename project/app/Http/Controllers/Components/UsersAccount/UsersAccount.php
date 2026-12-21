@@ -74,7 +74,7 @@ class UsersAccount
             $data['phone_number'] = $phone_number;
             $data['username'] = $username;
             $data['gender'] = $gender;
-            $data['user_role'] = 2;
+            $data['user_role'] = $user_role;
             $data['position'] = $position;
             $data['specialization'] = $specialization;
             $data['credentials'] = $credentials;
