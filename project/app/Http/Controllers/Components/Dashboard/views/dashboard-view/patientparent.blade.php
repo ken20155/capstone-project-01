@@ -8,7 +8,7 @@
                 <div>
                     <h4 class="mb-1">Good day, {{ $parent->first_name ?? 'Parent' }}!</h4>
                     <p class="text-muted mb-0">
-                        Welcome to CheckUp Connect. Manage your child's healthcare here.
+                        Welcome to CheckUp Connect. Manage your healthcare here.
                     </p>
                 </div>
                 <div class="mt-3 mt-md-0">
@@ -34,7 +34,7 @@
                             <i class="mdi mdi-account-group"></i>
                         </div>
                         <div class="ms-3">
-                            <p class="text-muted mb-1">Registered Children</p>
+                            <p class="text-muted mb-1">Registered Patients</p>
                             <h4 class="mb-0">{{ $stats['registered_children'] }}</h4>
                         </div>
                     </div>
@@ -89,7 +89,7 @@
 
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
-                            <h5 class="card-title mb-1">My Children</h5>
+                            <h5 class="card-title mb-1">My Patients</h5>
                             <p class="text-muted mb-0 font-size-13">
                                 Manage your registered patient profiles.
                             </p>
@@ -99,7 +99,7 @@
                            class="btn btn-sm btn-primary"
                            id="btnAddChild">
                             <i class="mdi mdi-plus me-1"></i>
-                            Add Child
+                            Add Patient
                         </a>
                     </div>
 
@@ -139,7 +139,7 @@
                         <a href="javascript:void(0)"
                            class="text-primary fw-medium"
                            id="btnAllViewChildren">
-                            View All Children
+                            View All Patients
                             <i class="mdi mdi-arrow-right ms-1"></i>
                         </a>
                     </div>
@@ -242,7 +242,7 @@
                 <div>
                     <h6>Book Appointment</h6>
                     <p class="text-muted mb-0 font-size-13">
-                        Schedule a consultation for your child.
+                        Schedule a consultation
                     </p>
                 </div>
                 <i class="mdi mdi-chevron-right ms-auto text-muted"></i>
@@ -257,7 +257,7 @@
                 <div>
                     <h6>Medical Records</h6>
                     <p class="text-muted mb-0 font-size-13">
-                        View your child's medical history.
+                        View medical history.
                     </p>
                 </div>
                 <i class="mdi mdi-chevron-right ms-auto text-muted"></i>
