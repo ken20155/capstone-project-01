@@ -114,7 +114,7 @@ $(document).on('submit', '#registerForm', function(event) {
             if (response.exist) {
                 main.msg(response.msg,'error');
             }else{
-                main.msg('Error on Submit! Please try again','error');
+                main.msg(response.msg,'error');
             }
         }
        $('.submit-button').prop('disabled',false);

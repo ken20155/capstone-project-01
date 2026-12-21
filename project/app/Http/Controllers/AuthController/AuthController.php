@@ -136,7 +136,7 @@ class AuthController extends Controller
         }else{
             $response['success'] = false;
             $response['exist'] = false;
-            $response['msg'] = 'OTP Code Failed!';
+            $response['msg'] = $this->processOtpV2($data)['msg'];
         }
 
         return response()->json($response);
@@ -300,13 +300,34 @@ class AuthController extends Controller
         return $res;
     }
     public static function processOtpV2($data){
-        $sms = [
-            'action' => '/otp/send_otp',
-            'recipient' => $data['phone_number'],
-            'content' =>'From ROA Medical - Your OTP code is '.$data['otp_code'].'. Please do not share. Expires in 10 minutes.'
-        ]; 
-        $res = Helpers::smsSenderV3($sms);
-        return $res;
+        try {
+            $sms = [
+                'action' => '/otp/send_otp',
+                'recipient' => $data['phone_number'],
+                'content' =>'From ROA Medical - Your OTP code is '.$data['otp_code'].'. Please do not share. Expires in 10 minutes.'
+            ]; 
+            $res = Helpers::smsSenderV3($sms);
+            return $res;
+        } catch (\Throwable $th) {
+            $errorMessage = $th->getMessage();
+
+            if (method_exists($th, 'getResponse') && $th->getResponse()) {
+                $responseBody = json_decode(
+                    $th->getResponse()->getBody()->getContents(),
+                    true
+                );
+
+                $errorMessage = $responseBody['message'][0]
+                    ?? $responseBody['message']
+                    ?? $errorMessage;
+            }
+
+            return [
+                'success' => false,
+                'msg' => $errorMessage
+            ];
+        }
+
     }
     public function logout(){
         Auth::logout();
