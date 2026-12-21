@@ -254,7 +254,73 @@ class Dashboard
 
     private function dasboardPetientParent()
     {
-        $d['test'] = '';
+        $parent_id = (int) ($this->session['user_id'] ?? 0);
+
+        // Parent information
+        $d['parent'] = $this->model->getRow("
+            SELECT fullname, first_name
+            FROM tbl_users
+            WHERE user_id = ? AND user_role = 3
+            LIMIT 1
+        ", [$parent_id]);
+
+        // Registered children
+        $d['children'] = $this->model->getResults("
+            SELECT
+                child_id, first_name, middle_name, last_name,
+                date_of_birth, sex
+            FROM tbl_child_profiles
+            WHERE user_id = ? AND status = 'Active'
+            ORDER BY created_at DESC
+        ", [$parent_id]) ?: [];
+
+        // Parent dashboard statistics
+        $stats = $this->model->getRow("
+            SELECT
+                (SELECT COUNT(*)
+                 FROM tbl_child_profiles cp
+                 WHERE cp.user_id = ? AND cp.status = 'Active') AS registered_children,
+
+                (SELECT COUNT(*)
+                 FROM tbl_appointments a
+                 WHERE a.user_id = ?
+                   AND a.appointment_date >= CURDATE()
+                   AND a.status = 'Confirmed') AS upcoming_appointments,
+
+                (SELECT COUNT(*)
+                 FROM tbl_appointments a
+                 WHERE a.user_id = ? AND a.status = 'Pending') AS pending_requests,
+
+                (SELECT COUNT(*)
+                 FROM tbl_consultations c
+                 INNER JOIN tbl_child_profiles cp ON cp.child_id = c.child_id
+                 WHERE cp.user_id = ? AND c.status = 'Completed') AS medical_records
+        ", [$parent_id, $parent_id, $parent_id, $parent_id]);
+
+        $d['stats'] = [
+            'registered_children' => $stats->registered_children ?? 0,
+            'upcoming_appointments' => $stats->upcoming_appointments ?? 0,
+            'pending_requests' => $stats->pending_requests ?? 0,
+            'medical_records' => $stats->medical_records ?? 0
+        ];
+
+        // Next appointment (confirmed or pending)
+        $d['upcoming_appointment'] = $this->model->getRow("
+            SELECT
+                a.appointment_id, a.appointment_number, a.appointment_date,
+                a.start_time, a.end_time, a.reason, a.status,
+                cp.first_name AS child_first_name,
+                cp.last_name AS child_last_name,
+                u.fullname AS doctor_name, u.specialization
+            FROM tbl_appointments a
+            INNER JOIN tbl_child_profiles cp ON cp.child_id = a.child_id
+            LEFT JOIN tbl_users u ON u.user_id = a.doctor_id
+            WHERE a.user_id = ?
+              AND a.appointment_date >= CURDATE()
+              AND a.status IN ('Pending', 'Confirmed')
+            ORDER BY a.appointment_date ASC, a.start_time ASC
+            LIMIT 1
+        ", [$parent_id]);
 
         return view('dashboard-view.patientparent', $d)->render();
     }

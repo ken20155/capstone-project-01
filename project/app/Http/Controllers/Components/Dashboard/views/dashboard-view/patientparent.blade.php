@@ -6,7 +6,7 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center flex-wrap">
                 <div>
-                    <h4 class="mb-1">Good morning, Test User!</h4>
+                    <h4 class="mb-1">Good day, {{ $parent->first_name ?? 'Parent' }}!</h4>
                     <p class="text-muted mb-0">
                         Welcome to CheckUp Connect. Manage your child's healthcare here.
                     </p>
@@ -26,7 +26,7 @@
     <!-- Statistics -->
     <div class="row">
 
-        <div class="col-xl-3 col-md-6">
+        <div class="col-xl-4 col-md-6">
             <div class="card dashboard-stat-card">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
@@ -35,14 +35,14 @@
                         </div>
                         <div class="ms-3">
                             <p class="text-muted mb-1">Registered Children</p>
-                            <h4 class="mb-0">02</h4>
+                            <h4 class="mb-0">{{ $stats['registered_children'] }}</h4>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-md-6">
+        <div class="col-xl-4 col-md-6">
             <div class="card dashboard-stat-card">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
@@ -51,14 +51,14 @@
                         </div>
                         <div class="ms-3">
                             <p class="text-muted mb-1">Upcoming Appointments</p>
-                            <h4 class="mb-0">01</h4>
+                            <h4 class="mb-0">{{ $stats['upcoming_appointments'] }}</h4>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-md-6">
+        <div class="col-xl-4 col-md-6">
             <div class="card dashboard-stat-card">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
@@ -67,28 +67,14 @@
                         </div>
                         <div class="ms-3">
                             <p class="text-muted mb-1">Pending Requests</p>
-                            <h4 class="mb-0">01</h4>
+                            <h4 class="mb-0">{{ $stats['pending_requests'] }}</h4>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-xl-3 col-md-6">
-            <div class="card dashboard-stat-card">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon stat-purple">
-                            <i class="mdi mdi-file-document-outline"></i>
-                        </div>
-                        <div class="ms-3">
-                            <p class="text-muted mb-1">Medical Records</p>
-                            <h4 class="mb-0">05</h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    
 
     </div>
 
@@ -117,57 +103,37 @@
                         </a>
                     </div>
 
-                    <!-- Child 1 -->
-                    <div class="child-profile-item">
-                        <div class="d-flex align-items-center">
-                            <div class="child-avatar child-avatar-blue">
-                                <i class="mdi mdi-account-child"></i>
-                            </div>
-
-                            <div class="ms-3">
-                                <h6 class="mb-1">Lucas Tan</h6>
-                                <p class="text-muted mb-0 font-size-13">
-                                    4 years old &nbsp; | &nbsp; Male
-                                </p>
-                            </div>
-
-                            <div class="ms-auto">
-                                <a href="javascript:void(0)"
-                                   class="btn btn-light btn-sm btnViewChildren"
-                                   title="View Profile" >
-                                    <i class="mdi mdi-chevron-right"></i>
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                    <hr>
-
-                    <!-- Child 2 -->
-                    <div class="child-profile-item">
-                        <div class="d-flex align-items-center">
-                            <div class="child-avatar child-avatar-pink">
-                                <i class="mdi mdi-account-child"></i>
-                            </div>
-
-                            <div class="ms-3">
-                                <h6 class="mb-1">Sofia Tan</h6>
-                                <p class="text-muted mb-0 font-size-13">
-                                    2 years old &nbsp; | &nbsp; Female
-                                </p>
-                            </div>
-
-                            <div class="ms-auto">
-                                <a href="javascript:void(0)"
-                                   class="btn btn-light btn-sm btnViewChildren"
-                                   title="View Profile" >
-                                    <i class="mdi mdi-chevron-right"></i>
-                                </a>
+                    @forelse ($children as $child)
+                        <div class="child-profile-item">
+                            <div class="d-flex align-items-center">
+                                <div class="child-avatar child-avatar-blue">
+                                    <i class="mdi mdi-account-child"></i>
+                                </div>
+                                <div class="ms-3">
+                                    <h6 class="mb-1">{{ trim(($child->first_name ?? '') . ' ' . ($child->middle_name ?? '') . ' ' . ($child->last_name ?? '')) }}</h6>
+                                    <p class="text-muted mb-0 font-size-13">
+                                        @if (!empty($child->date_of_birth))
+                                            {{ \Carbon\Carbon::parse($child->date_of_birth)->age }} years old
+                                        @else
+                                            Age not available
+                                        @endif
+                                        &nbsp; | &nbsp; {{ $child->sex ?? 'Not specified' }}
+                                    </p>
+                                </div>
+                                <div class="ms-auto">
+                                    <a href="javascript:void(0)" class="btn btn-light btn-sm btnViewChildren" data-child-id="{{ $child->child_id }}" title="View Profile">
+                                        <i class="mdi mdi-chevron-right"></i>
+                                    </a>
+                                </div>
                             </div>
                         </div>
-                    </div>
-
-                    <hr>
+                        @if (!$loop->last)<hr>@endif
+                    @empty
+                        <div class="text-center text-muted py-4">
+                            <i class="mdi mdi-account-child-outline font-size-24"></i>
+                            <p class="mb-0">No registered children yet.</p>
+                        </div>
+                    @endforelse
 
                     <div class="text-center pt-2">
                         <a href="javascript:void(0)"
@@ -199,44 +165,52 @@
                         <i class="mdi mdi-calendar-clock text-primary font-size-24"></i>
                     </div>
 
-                    <div class="appointment-info">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="text-muted font-size-13">
-                                Appointment #001
-                            </span>
-                            <span class="badge bg-success">
-                                Confirmed
-                            </span>
+                    @if ($upcoming_appointment)
+                        <div class="appointment-info">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted font-size-13">
+                                    Appointment #{{ $upcoming_appointment->appointment_number }}
+                                </span>
+                                <span class="badge {{ $upcoming_appointment->status === 'Confirmed' ? 'bg-success' : 'bg-warning text-dark' }}">
+                                    {{ $upcoming_appointment->status }}
+                                </span>
+                            </div>
+                            <h5 class="mb-1">{{ trim(($upcoming_appointment->child_first_name ?? '') . ' ' . ($upcoming_appointment->child_last_name ?? '')) }}</h5>
+                            <p class="text-muted mb-3 font-size-13">Patient</p>
+                            <div class="appointment-detail">
+                                <i class="mdi mdi-doctor text-primary"></i>
+                                <span>{{ $upcoming_appointment->doctor_name ?? 'Doctor not assigned' }}</span>
+                            </div>
+                            <div class="appointment-detail">
+                                <i class="mdi mdi-calendar text-primary"></i>
+                                <span>{{ \Carbon\Carbon::parse($upcoming_appointment->appointment_date)->format('F d, Y') }}</span>
+                            </div>
+                            <div class="appointment-detail">
+                                <i class="mdi mdi-clock-outline text-primary"></i>
+                                <span>{{ date('h:i A', strtotime($upcoming_appointment->start_time)) }}</span>
+                            </div>
+                            <hr>
+                            <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#appointmentModal"
+                               id="viewAppointmentDetails" class="btn btn-outline-primary btn-sm w-100"
+                               data-appointment-id="{{ $upcoming_appointment->appointment_id }}"
+                               data-appointment-number="{{ $upcoming_appointment->appointment_number }}"
+                               data-status="{{ $upcoming_appointment->status }}"
+                               data-patient="{{ trim(($upcoming_appointment->child_first_name ?? '') . ' ' . ($upcoming_appointment->child_last_name ?? '')) }}"
+                               data-age-gender="—"
+                               data-doctor="{{ $upcoming_appointment->doctor_name ?? 'Doctor not assigned' }}"
+                               data-specialization="{{ $upcoming_appointment->specialization ?? 'Not specified' }}"
+                               data-date="{{ \Carbon\Carbon::parse($upcoming_appointment->appointment_date)->format('F d, Y') }}"
+                               data-time="{{ date('h:i A', strtotime($upcoming_appointment->start_time)) }}"
+                               data-reason="{{ $upcoming_appointment->reason ?? 'Not provided' }}">
+                                View Appointment Details
+                            </a>
                         </div>
-
-                        <h5 class="mb-1">Lucas Tan</h5>
-                        <p class="text-muted mb-3 font-size-13">
-                            Patient
-                        </p>
-
-                        <div class="appointment-detail">
-                            <i class="mdi mdi-doctor text-primary"></i>
-                            <span>Dr. Maria Santos</span>
+                    @else
+                        <div class="text-center text-muted py-4">
+                            <i class="mdi mdi-calendar-blank-outline font-size-24"></i>
+                            <p class="mb-0">No upcoming appointments.</p>
                         </div>
-
-                        <div class="appointment-detail">
-                            <i class="mdi mdi-calendar text-primary"></i>
-                            <span>November 25, 2026</span>
-                        </div>
-
-                        <div class="appointment-detail">
-                            <i class="mdi mdi-clock-outline text-primary"></i>
-                            <span>10:00 AM</span>
-                        </div>
-
-                        <hr>
-
-                        <a href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#appointmentModal"
-                         id="viewAppointmentDetails"
-                           class="btn btn-outline-primary btn-sm w-100">
-                            View Appointment Details
-                        </a>
-                    </div>
+                    @endif
 
                     <div class="mt-3 text-center">
                         <a href="javascript:void(0)"
@@ -260,7 +234,7 @@
             <h5 class="mb-3">Quick Actions</h5>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6">
             <a href="javascript:void(0)" class="quick-action-card" id="quickBook">
                 <div class="quick-action-icon bg-primary-subtle text-primary">
                     <i class="mdi mdi-calendar-plus"></i>
@@ -275,7 +249,7 @@
             </a>
         </div>
 
-        <div class="col-md-4">
+        <div class="col-md-6">
             <a href="javascript:void(0)" class="quick-action-card" id="quickRecords">
                 <div class="quick-action-icon bg-success-subtle text-success">
                     <i class="mdi mdi-file-document-outline"></i>
@@ -290,20 +264,7 @@
             </a>
         </div>
 
-        <div class="col-md-4">
-            <a href="javascript:void(0)" class="quick-action-card" id="quickNotifications">
-                <div class="quick-action-icon bg-warning-subtle text-warning">
-                    <i class="mdi mdi-bell-outline"></i>
-                </div>
-                <div>
-                    <h6>Notifications</h6>
-                    <p class="text-muted mb-0 font-size-13">
-                        Check your latest updates.
-                    </p>
-                </div>
-                <i class="mdi mdi-chevron-right ms-auto text-muted"></i>
-            </a>
-        </div>
+
 
     </div>
 
@@ -342,7 +303,7 @@
 
                         <span class="review-label">Patient Name</span>
 
-                        <p class="review-value" id="review_patient">Lucas Tan</p>
+                        <p class="review-value" id="review_patient">—</p>
 
                     </div>
 
@@ -350,7 +311,7 @@
 
                         <span class="review-label">Age / Gender</span>
 
-                        <p class="review-value" id="review_age_gender">4 years old · Male</p>
+                        <p class="review-value" id="review_age_gender">—</p>
 
                     </div>
 
@@ -382,7 +343,7 @@
 
                         <span class="review-label">Doctor</span>
 
-                        <p class="review-value" id="review_doctor">Dr. Maria Santos</p>
+                        <p class="review-value" id="review_doctor">—</p>
 
                     </div>
 
@@ -390,7 +351,7 @@
 
                         <span class="review-label">Specialization</span>
 
-                        <p class="review-value" id="review_specialization">Pediatrician</p>
+                        <p class="review-value" id="review_specialization">—</p>
 
                     </div>
 
@@ -398,7 +359,7 @@
 
                         <span class="review-label">Appointment Date</span>
 
-                        <p class="review-value" id="review_date">November 25, 2026</p>
+                        <p class="review-value" id="review_date">—</p>
 
                     </div>
 
@@ -406,7 +367,7 @@
 
                         <span class="review-label">Appointment Time</span>
 
-                        <p class="review-value" id="review_time">09:00 AM</p>
+                        <p class="review-value" id="review_time">—</p>
 
                     </div>
 
@@ -434,7 +395,7 @@
 
                 <div class="bg-light rounded p-3">
 
-                    <p class="mb-0" id="review_reason">awdawd</p>
+                    <p class="mb-0" id="review_reason">—</p>
 
                 </div>
 

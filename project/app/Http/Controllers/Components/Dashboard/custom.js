@@ -13,7 +13,8 @@ $(document).ready(function () {
     });
 
     $('.btnViewChildren').on('click', function () {
-        window.location.href = baseUrl + 'component/view/my-children?page=view-childred&id=11';
+        var childId = $(this).data('child-id');
+        window.location.href = baseUrl + 'component/view/my-children?page=view-childred&id=' + encodeURIComponent(childId);
     });
 
     // Book Appointment
@@ -32,7 +33,20 @@ $(document).ready(function () {
     });
 
 
-    // View Notifications
+
+    // Populate appointment details modal from the next appointment card
+    $('#viewAppointmentDetails').on('click', function () {
+        var appointment = $(this);
+        $('#review_patient').text(appointment.data('patient') || '—');
+        $('#review_age_gender').text(appointment.data('age-gender') || '—');
+        $('#review_doctor').text(appointment.data('doctor') || '—');
+        $('#review_specialization').text(appointment.data('specialization') || '—');
+        $('#review_date').text(appointment.data('date') || '—');
+        $('#review_time').text(appointment.data('time') || '—');
+        $('#review_reason').text(appointment.data('reason') || 'Not provided');
+    });
+
+    // View All Appointments
     $('#viewAllAppointments').on('click', function () {
         window.location.href = baseUrl + 'component/view/my-appointment';
     });
