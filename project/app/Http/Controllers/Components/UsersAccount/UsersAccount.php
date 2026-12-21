@@ -105,7 +105,7 @@ class UsersAccount
         $data['gender'] = $gender;
         $data['specialization'] = $specialization;
         $data['credentials'] = $credentials;
-        $data['user_role'] = 2;
+        $data['user_role'] = $user_role;
         $data['edited_by'] = $session['user_id'];
         $data['edited_date'] = date(SQLDATETIME);
         if (isset($password) && $password != null && $password != '') {
